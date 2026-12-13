@@ -74,3 +74,10 @@ The changelog is the `## <version>` section of `CHANGELOG.md` (else the tag mess
 from the Actions tab, with a dry-run option. It needs the repository secrets `MODRINTH_TOKEN` and `CURSEFORGE_TOKEN`.
 Every push to `multiversion` that touches the build also publishes the jars as a GitHub pre-release
 (`.github/workflows/prerelease.yml`).
+
+To publish only some nodes, fill the workflow's Nodes field, or run locally with `-Ppublish.nodes`: comma
+separated node names, `*` matching any text (`26.4-*`, `*-fabric`). A pattern that matches no node fails the run.
+
+```bash
+./gradlew publishAllMods -Ppublish.nodes=26.4-fabric,26.4-neoforge -Ppublish.dryRun=true
+```

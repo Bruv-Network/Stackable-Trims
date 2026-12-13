@@ -25,6 +25,9 @@ on:
       changelog:
         description: Changelog (blank uses this version's section of CHANGELOG.md)
         default: ''
+      nodes:
+        description: Nodes to publish, comma separated; * matches any text (26.4-*, *-fabric). Blank publishes every node
+        default: ''
       dry_run:
         description: Dry run (build and log the uploads, upload nothing)
         type: boolean
@@ -67,6 +70,7 @@ jobs:
           INPUT_TYPE: ${{ inputs.type }}
           INPUT_CHANGELOG: ${{ inputs.changelog }}
           INPUT_DRY: ${{ inputs.dry_run }}
+          INPUT_NODES: ${{ inputs.nodes }}
         run: |
           version=$(grep -E '^mod.version=' gradle.properties | cut -d= -f2- | tr -d '[:space:]')
           changelog="$RUNNER_TEMP/changelog.md"
@@ -83,11 +87,13 @@ jobs:
             git fetch --force origin "refs/tags/$tag:refs/tags/$tag"
             git tag -l --format='%(contents)' "$tag" | sed '/-----BEGIN PGP SIGNATURE-----/,$d' > "$changelog"
             dry=false
+            nodes=""
           else
             tag="v$version"
             type="$INPUT_TYPE"
             printf '%s\n' "$INPUT_CHANGELOG" > "$changelog"
             dry="$INPUT_DRY"
+            nodes=$(printf '%s' "$INPUT_NODES" | tr -d '[:space:]')
           fi
           # This version's "## <version>" section of CHANGELOG.md wins over the tag message; typed text wins over both.
           if [ -f CHANGELOG.md ] && { [ "$GITHUB_EVENT_NAME" = push ] || [ -z "$INPUT_CHANGELOG" ]; }; then
@@ -101,7 +107,7 @@ jobs:
 
           {
             echo "version=$version"; echo "tag=$tag"; echo "type=$type"
-            echo "changelog=$changelog"; echo "dry=$dry"
+            echo "changelog=$changelog"; echo "dry=$dry"; echo "nodes=$nodes"
           } >> "$GITHUB_OUTPUT"
           echo "Stackable Trims $version ($type), tag $tag, dry run=$dry"
 
@@ -111,19 +117,37 @@ jobs:
       - name: Publish
         env:
           CHANGELOG_FILE: ${{ steps.cfg.outputs.changelog }}
+          NODES: ${{ steps.cfg.outputs.nodes }}
         run: |
           bash ./gradlew publishAllMods --no-daemon --stacktrace \
             -Ppublish.type=${{ steps.cfg.outputs.type }} \
             -Ppublish.dryRun=${{ steps.cfg.outputs.dry }} \
-            ${CHANGELOG_FILE:+-Ppublish.changelogFile=$CHANGELOG_FILE}
+            ${CHANGELOG_FILE:+-Ppublish.changelogFile=$CHANGELOG_FILE} \
+            ${NODES:+"-Ppublish.nodes=$NODES"}
 
       - name: Collect release jars
         if: steps.cfg.outputs.dry != 'true'
+        env:
+          NODES: ${{ steps.cfg.outputs.nodes }}
         run: |
           mkdir -p dist
           # build/libs holds the release jar per node (remapJar/reobfJar/jar); devlibs is not shipped.
-          find versions/*/build/libs -maxdepth 1 -name '*.jar' ! -name '*-sources.jar' -exec cp {} dist/ \;
+          for dir in versions/*/; do
+            node=$(basename "$dir")
+            # Only the nodes publish.nodes picked; set -f keeps a pattern such as 26.4-* from matching files here.
+            if [ -n "$NODES" ]; then
+              keep=false
+              set -f; IFS=','
+              for p in $NODES; do case "$node" in $p) keep=true ;; esac; done
+              unset IFS; set +f
+              $keep || continue
+            fi
+            # A skipped node (golem.build.publish.skip, snapshot Minecraft) builds no jar.
+            [ -d "${dir}build/libs" ] || continue
+            find "${dir}build/libs" -maxdepth 1 -name '*.jar' ! -name '*-sources.jar' -exec cp {} dist/ \;
+          done
           ls -l dist
+          test -n "$(ls dist)" || { echo "::error::No jars to release"; exit 1; }
 
       - name: GitHub release
         if: steps.cfg.outputs.dry != 'true'

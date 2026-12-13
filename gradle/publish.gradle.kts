@@ -19,6 +19,7 @@
 // Per-run switches (-P on the command line, or ORG_GRADLE_PROJECT_<name> in CI):
 //   publish.dryRun=true     builds and logs every upload without making it (no tokens needed)
 //   publish.type=beta       alpha | beta | release; default beta
+//   publish.nodes=26.4-*    only these nodes upload: comma separated names, `*` matches any text; blank means all
 //   publish.changelog=...   changelog text; else publish.changelogFile (whole file), else the
 //                           "## <mod.version>" section of CHANGELOG.md at the project root
 //
@@ -43,7 +44,11 @@ val modVersion = property("mod.version") as String
 
 // A snapshot node is a development target, never a release: neither site lists those game versions.
 val unreleased = Regex("snapshot|-pre|-rc|w\\d", RegexOption.IGNORE_CASE).containsMatchIn(minecraft)
-val skipped = setting("skip").toBoolean() || unreleased
+val chosenNodes = (findProperty("publish.nodes") as String?).orEmpty()
+    .split(',').map(String::trim).filter(String::isNotEmpty)
+val chosen = chosenNodes.isEmpty() ||
+    chosenNodes.any { Regex(it.split('*').joinToString(".*", transform = Regex::escape)).matches(project.name) }
+val skipped = setting("skip").toBoolean() || unreleased || !chosen
 
 // The jar a player installs: Loom's remapped jar on obfuscated Fabric, ModDevGradle Legacy's
 // reobfuscated jar on Forge, and the plain jar everywhere else (NeoForge, unobfuscated Fabric).
@@ -121,4 +126,8 @@ configure<me.modmuss50.mpp.ModPublishExtension> {
     }
 }
 
-if (skipped) logger.info("publish: $path is left out (${if (unreleased) "unreleased Minecraft $minecraft" else "golem.build.publish.skip"})")
+if (skipped) logger.info("publish: $path is left out (${when {
+    unreleased -> "unreleased Minecraft $minecraft"
+    !chosen -> "not in publish.nodes"
+    else -> "golem.build.publish.skip"
+}})")
