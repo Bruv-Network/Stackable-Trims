@@ -1,6 +1,6 @@
 plugins {
     id("java-library")
-    id("net.neoforged.moddev") version "2.0.141"
+    id("net.neoforged.moddev") version "2.0.150"
 }
 
 fun prop(name: String): String = property(name) as String
@@ -96,3 +96,5 @@ tasks.jar {
 }
 
 apply(from = rootProject.file("gradle/publish.gradle.kts"))
+
+apply(from = rootProject.file("gradle/golem/harness-runtime.gradle.kts"))

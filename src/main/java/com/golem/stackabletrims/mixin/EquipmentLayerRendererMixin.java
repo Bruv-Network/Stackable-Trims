@@ -31,7 +31,7 @@ public class EquipmentLayerRendererMixin {
     /**
      * Wrap vanilla's single-trim {@code submitModel} call in {@code renderLayers}.
      *
-     * <p>In 26.3 the call sites are: the base layer loop (ordinal 0), the trim (ordinal 1) and the
+     * <p>From 26.3 the call sites are: the base layer loop (ordinal 0), the trim (ordinal 1) and the
      * trimmed-armor glint (ordinal 2). Vanilla submits the trim through
      * {@code submitNodeCollector.order(nextOrder++)}, i.e. a collector ordered <em>after</em> all the
      * base armor layers so the trim decal draws on top. By wrapping this exact call we reuse that
@@ -46,7 +46,11 @@ public class EquipmentLayerRendererMixin {
      * {@code TrimTextureKey} does, honouring {@code EquipmentClientInfo.trimOverrides()}.
      */
     @WrapOperation(
-            method = "renderLayers(Lnet/minecraft/client/resources/model/EquipmentClientInfo$LayerType;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/resources/Identifier;II)V",
+            //? if >=26.4 {
+            method = "renderLayers(Lnet/minecraft/client/resources/model/EquipmentClientInfo$LayerType;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/resources/Identifier;II)I",
+            //?} else {
+            /*method = "renderLayers(Lnet/minecraft/client/resources/model/EquipmentClientInfo$LayerType;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/resources/Identifier;II)V",
+            *///?}
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/client/renderer/OrderedSubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/rendertype/RenderType;IIILnet/minecraft/client/renderer/texture/UvMapping;I)V",
                     ordinal = 1)

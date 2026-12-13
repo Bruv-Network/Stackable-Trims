@@ -2,7 +2,7 @@ plugins {
     id("dev.kikugie.stonecutter")
 }
 
-stonecutter active "26.3-fabric" /* [SC] DO NOT EDIT */
+stonecutter active "26.4-fabric" /* [SC] DO NOT EDIT */
 
 // Builds every node in one invocation.
 tasks.register("chiseledBuild") {
@@ -29,8 +29,14 @@ stonecutter parameters {
     constants["forgelike"] = loader == "neoforge" || loader == "forge"
 
     // Vanilla package moves. Each pair is injective in both directions (neither spelling exists in the other era), so
-    // a string swap keeps these imports out of `//?` blocks. 26.3 is the source of truth (vcsVersion).
+    // a string swap keeps these imports out of `//?` blocks. 26.4 is the source of truth (vcsVersion).
     replacements {
+        string(current.parsed < "26.4") {
+            // 26.4 only accepts vanilla argument types in Commands.argument; older versions use brigadier's directly.
+            replace("import net.minecraft.commands.arguments.IntegerArgument;", "import com.mojang.brigadier.arguments.IntegerArgumentType;")
+            replace("IntegerArgument.integer(", "IntegerArgumentType.integer(")
+            replace("IntegerArgument.getInteger(", "IntegerArgumentType.getInteger(")
+        }
         string(current.parsed < "1.21.2") {
             replace("net.minecraft.world.item.equipment.trim.", "net.minecraft.world.item.armortrim.")
         }

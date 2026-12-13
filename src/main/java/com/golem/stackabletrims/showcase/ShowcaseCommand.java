@@ -3,13 +3,15 @@ package com.golem.stackabletrims.showcase;
 //? if >=1.21.11 {
 import com.golem.stackabletrims.StackableTrims;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -32,14 +34,14 @@ public final class ShowcaseCommand {
 
     public static LiteralArgumentBuilder<CommandSourceStack> build() {
         return Commands.literal(StackableTrims.MOD_ID)
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                 .then(Commands.literal("showcase")
                         .executes(ctx -> showcase(ctx, 5.0))
-                        .then(Commands.argument("distance", IntegerArgumentType.integer(1, 32))
-                                .executes(ctx -> showcase(ctx, IntegerArgumentType.getInteger(ctx, "distance")))))
+                        .then(Commands.argument("distance", IntegerArgument.integer(1, 32))
+                                .executes(ctx -> showcase(ctx, IntegerArgument.getInteger(ctx, "distance")))))
                 .then(Commands.literal("stand")
-                        .then(Commands.argument("trims", IntegerArgumentType.integer(0, 100))
-                                .executes(ctx -> stand(ctx, IntegerArgumentType.getInteger(ctx, "trims")))))
+                        .then(Commands.argument("trims", IntegerArgument.integer(0, 100))
+                                .executes(ctx -> stand(ctx, IntegerArgument.getInteger(ctx, "trims")))))
                 .then(Commands.literal("clear")
                         .executes(ShowcaseCommand::clear));
     }

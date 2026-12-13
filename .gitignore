@@ -45,3 +45,7 @@ versions/*/build/
 versions/*/.gradle/
 versions/*/runs/
 .kotlin/
+
+# golem harness
+harness/out/
+.harness/

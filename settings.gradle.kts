@@ -14,7 +14,7 @@ plugins {
     id("dev.kikugie.stonecutter") version "0.9.8"
     // Picks the Fabric Loom variant per node: `fabric-loom-remap` for the obfuscated era (<26.1), plain
     // `fabric-loom` for the unobfuscated one (26.1+), same as Golem-Core.
-    id("dev.kikugie.loom-back-compat") version "0.4.2"
+    id("dev.kikugie.loom-back-compat") version "0.4.3"
 }
 
 stonecutter {
@@ -26,6 +26,7 @@ stonecutter {
             version("$version-$it", version).buildscript = "build.$it.gradle.kts"
         }
 
+        match("26.4", "fabric", "neoforge")
         match("26.3", "fabric", "neoforge")
         match("26.2", "fabric", "neoforge")
         match("26.1", "fabric", "neoforge")
@@ -37,7 +38,7 @@ stonecutter {
         match("1.21.1", "fabric", "neoforge")
         match("1.20.1", "fabric", "forge")
 
-        vcsVersion = "26.3-fabric"
+        vcsVersion = "26.4-fabric"
     }
 }
 

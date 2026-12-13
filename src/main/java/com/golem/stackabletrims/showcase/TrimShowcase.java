@@ -16,7 +16,6 @@ import net.minecraft.world.entity.EntityTypes;
 *///?}
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -62,6 +61,7 @@ public final class TrimShowcase {
      * (iron material on iron armor uses the darker palette), and dyed leather.
      */
     public static List<Entry> defaultEntries() {
+        // Purple dye's texture tint: DyeColor holds it below 26.4, CommonColors.TEXTURE_TINT_COLORS from 26.4.
         return List.of(
                 Entry.of("No trim", DIAMOND, 0),
                 Entry.of("1 trim (vanilla)", DIAMOND, 1),
@@ -70,7 +70,7 @@ public final class TrimShowcase {
                 Entry.of("5 trims", DIAMOND, 5),
                 new Entry("8 trims + glint", NETHERITE, 8, true, null),
                 Entry.of("Iron: 3 trims (override)", IRON, 3),
-                new Entry("Dyed leather: 3 trims", LEATHER, 3, false, DyeColor.PURPLE.getTextureDiffuseColor()),
+                new Entry("Dyed leather: 3 trims", LEATHER, 3, false, 0xFF8932B8),
                 Entry.of("Gold: 12 trims", GOLD, 12)
         );
     }

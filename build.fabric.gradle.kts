@@ -110,3 +110,5 @@ tasks.jar {
 
 // Modrinth + CurseForge upload of this node's jar; run every node with the root `publishAllMods`.
 apply(from = rootProject.file("gradle/publish.gradle.kts"))
+
+apply(from = rootProject.file("gradle/golem/harness-runtime.gradle.kts"))
