@@ -18,7 +18,7 @@
 //
 // Per-run switches (-P on the command line, or ORG_GRADLE_PROJECT_<name> in CI):
 //   publish.dryRun=true     builds and logs every upload without making it (no tokens needed)
-//   publish.type=beta       alpha | beta | release; default beta
+//   publish.type=release    alpha | beta | release; default release
 //   publish.nodes=26.4-*    only these nodes upload: comma separated names, `*` matches any text; blank means all
 //   publish.changelog=...   changelog text; else publish.changelogFile (whole file), else the
 //                           "## <mod.version>" section of CHANGELOG.md at the project root
@@ -88,10 +88,11 @@ configure<me.modmuss50.mpp.ModPublishExtension> {
     val loaderName = mapOf("neoforge" to "NeoForge", "forge" to "Forge", "fabric" to "Fabric")[loader] ?: loader
     displayName.set("$modName $modVersion ($loaderName $minecraft)")
     changelog.set(changelogText)
-    type.set(when (providers.gradleProperty("publish.type").getOrElse("beta").lowercase()) {
+    type.set(when (val channel = providers.gradleProperty("publish.type").getOrElse("release").lowercase()) {
         "alpha" -> ALPHA
+        "beta" -> BETA
         "release", "stable" -> STABLE
-        else -> BETA
+        else -> throw GradleException("publish.type must be alpha, beta or release, not '$channel'")
     })
     modLoaders.add(loader)
     dryRun.set(providers.gradleProperty("publish.dryRun").map(String::toBoolean).orElse(false))
